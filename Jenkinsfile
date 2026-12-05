@@ -58,6 +58,8 @@ pipeline {
 							 /bin/bash -c "java -Xmx${env.JAVA_MEM_MAX}m -javaagent:src/main/resources/spring-instrument-4.2.4.RELEASE.jar -jar target/download-directory.jar -g /config/auth.properties"
 						"""
 						sh "sudo service neo4j start"
+						// The website's content service (content-node) is restarted once the graph is back, so its connection and its per-release answers are fresh. Nothing happens where it does not run.
+						sh 'for i in $(seq 1 60); do nc -z 127.0.0.1 7687 && break; sleep 5; done; docker ps -q --filter label=com.docker.compose.service=content-node | xargs -r docker restart'
 					}
 				}
 			}
